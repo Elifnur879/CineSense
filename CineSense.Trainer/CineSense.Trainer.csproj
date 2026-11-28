@@ -11,4 +11,10 @@
     <PackageReference Include="Microsoft.ML" Version="6.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="data.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
