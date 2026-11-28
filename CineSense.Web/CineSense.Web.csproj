@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\CineSense.Core\CineSense.Core.csproj" />
+    <ProjectReference Include="..\CineSense.Data\CineSense.Data.csproj" />
+    <ProjectReference Include="..\CineSense.ML\CineSense.ML.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
