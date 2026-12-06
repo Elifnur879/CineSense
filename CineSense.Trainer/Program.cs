@@ -3,7 +3,7 @@ using Microsoft.ML.Data;
 
 var ml = new MLContext(seed: 1);
 
-// 1) CSV'yi oku (tırnaklı ve çok satırlı yorumlar için ayarlı)
+
 var okuyucu = ml.Data.CreateTextLoader<HamYorum>(new TextLoader.Options
 {
     Separators = new[] { ',' },
@@ -18,7 +18,6 @@ Console.WriteLine($"Toplam yorum: {hamListe.Count}");
 foreach (var grup in hamListe.GroupBy(y => y.Puan).OrderBy(g => g.Key))
     Console.WriteLine($"Puan {grup.Key}: {grup.Count()} yorum");
 
-// 2) Puanı etikete çevir: 4 ve üstü olumlu, 2 ve altı olumsuz, ortadakiler atılır
 var etiketli = hamListe
     .Where(y => !string.IsNullOrWhiteSpace(y.Yorum) && (y.Puan >= 4 || y.Puan <= 2))
     .Select(y => new YorumVerisi { Metin = y.Yorum, Etiket = y.Puan >= 4 })
@@ -28,10 +27,10 @@ Console.WriteLine($"Olumlu: {etiketli.Count(e => e.Etiket)}, Olumsuz: {etiketli.
 
 var veri = ml.Data.LoadFromEnumerable(etiketli);
 
-// 3) %80 eğitim, %20 test
+
 var bolunmus = ml.Data.TrainTestSplit(veri, testFraction: 0.2);
 
-// 4) Pipeline: metni sayılara çevir + sınıflandırıcı
+
 var pipeline = ml.Transforms.Text
     .FeaturizeText("Features", nameof(YorumVerisi.Metin))
     .Append(ml.BinaryClassification.Trainers.SdcaLogisticRegression(
@@ -41,7 +40,7 @@ var pipeline = ml.Transforms.Text
 Console.WriteLine("Eğitim başlıyor...");
 var model = pipeline.Fit(bolunmus.TrainSet);
 
-// 5) Modelin hiç görmediği test verisiyle ölç
+
 var tahminler = model.Transform(bolunmus.TestSet);
 var metrikler = ml.BinaryClassification.Evaluate(
     tahminler, labelColumnName: nameof(YorumVerisi.Etiket));
@@ -49,11 +48,11 @@ var metrikler = ml.BinaryClassification.Evaluate(
 Console.WriteLine($"Accuracy: {metrikler.Accuracy:P1}");
 Console.WriteLine($"F1: {metrikler.F1Score:P1}");
 
-// 6) Modeli kaydet
+
 ml.Model.Save(model, bolunmus.TrainSet.Schema, "duygu-model.zip");
 Console.WriteLine("Model kaydedildi: duygu-model.zip");
 
-// 7) Hızlı deneme
+
 var motor = ml.Model.CreatePredictionEngine<YorumVerisi, YorumTahmini>(model);
 string[] denemeler =
 {
