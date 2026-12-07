@@ -1,0 +1,163 @@
+﻿
+@using CineSense.Core.Entities
+@model Movie
+
+@{
+    ViewData["Title"] = Model.Title;
+
+    double averageRating = ViewBag.AverageRating;
+    int ratingCount = ViewBag.RatingCount;
+}
+
+<div class="container mt-4">
+
+    <a href="@Url.Action("Index", "Movies")"
+       class="btn btn-outline-secondary mb-4">
+        ← Kataloğa Dön
+    </a>
+
+    <div class="row">
+
+        <!-- Film posteri -->
+        <div class="col-md-4">
+
+            @if (!string.IsNullOrWhiteSpace(Model.PosterUrl))
+            {
+                <img src="@Model.PosterUrl"
+                     alt="@Model.Title"
+                     class="img-fluid rounded shadow"
+                     style="width:100%;" />
+            }
+            else
+            {
+                <div class="bg-light border rounded d-flex
+                            align-items-center justify-content-center"
+                     style="height:400px;">
+                    <h4 class="text-muted">
+                        Poster bulunamadı
+                    </h4>
+                </div>
+            }
+
+        </div>
+
+        <!-- Film bilgileri -->
+        <div class="col-md-8">
+
+            <h1 class="mb-3">@Model.Title</h1>
+
+            <div class="mb-3">
+
+                <span class="badge bg-primary">
+                    @Model.Type
+                </span>
+
+                @if (Model.ReleaseYear.HasValue)
+                {
+                    <span class="badge bg-secondary">
+                        @Model.ReleaseYear
+                    </span>
+                }
+
+                @if (Model.Duration.HasValue)
+                {
+                    <span class="badge bg-dark">
+                        @Model.Duration dakika
+                    </span>
+                }
+
+            </div>
+
+            <h4>Film Hakkında</h4>
+
+            <p>
+                @(string.IsNullOrWhiteSpace(Model.Description)
+                    ? "Bu yapım için henüz açıklama eklenmemiş."
+                    : Model.Description)
+            </p>
+
+            <!-- İzleyici puanı -->
+            <div class="mb-4">
+
+                <h4>İzleyici Puanı</h4>
+
+                <h3 class="text-warning">
+                    @averageRating.ToString("0.0") / 5 ⭐
+                </h3>
+
+                <p class="text-muted">
+                    @ratingCount kişi puan verdi.
+                </p>
+
+            </div>
+
+            <!-- Puan verme bilgilendirmesi -->
+            @if (TempData["RatingMessage"] != null)
+            {
+                <div class="alert alert-info">
+                    @TempData["RatingMessage"]
+                </div>
+            }
+
+            <!-- Puan verme alanı -->
+            <div class="card p-3 mb-4">
+
+                <h5>Bu Filme Puan Ver</h5>
+
+                <form asp-controller="Movies"
+                      asp-action="Rate"
+                      method="post">
+
+                    <input type="hidden"
+                           name="movieId"
+                           value="@Model.Id" />
+
+                    <label for="score" class="form-label">
+                        Puanın (1-5)
+                    </label>
+
+                    <select name="score"
+                            id="score"
+                            class="form-select mb-3">
+
+                        <option value="5">5 ⭐⭐⭐⭐⭐</option>
+                        <option value="4">4 ⭐⭐⭐⭐</option>
+                        <option value="3">3 ⭐⭐⭐</option>
+                        <option value="2">2 ⭐⭐</option>
+                        <option value="1">1 ⭐</option>
+
+                    </select>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Puan Ver
+                    </button>
+
+                </form>
+
+            </div>
+
+            <hr />
+
+            <!-- Film kategorileri -->
+            <h4>Kategoriler</h4>
+
+            @if (Model.Genres != null && Model.Genres.Any())
+            {
+                @foreach (var genre in Model.Genres)
+                {
+                    <span class="badge bg-info text-dark me-2">
+                        @genre.Name
+                    </span>
+                }
+            }
+            else
+            {
+                <p>Henüz kategori eklenmemiş.</p>
+            }
+
+        </div>
+
+    </div>
+
+</div>

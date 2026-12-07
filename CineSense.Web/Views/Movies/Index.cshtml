@@ -1,0 +1,153 @@
+﻿@using CineSense.Core.Entities
+@model List<Movie>
+
+@{
+    ViewData["Title"] = "Film Kataloğu";
+
+    var genres = ViewBag.Genres as List<Genre>
+        ?? new List<Genre>();
+
+    string? selectedType = ViewBag.Type as string;
+
+    int? selectedYear = ViewBag.Year == null
+        ? null : (int)ViewBag.Year;
+
+    int? selectedGenreId = ViewBag.GenreId == null
+        ? null : (int)ViewBag.GenreId;
+}
+
+<div class="container mt-4">
+
+    <h1 class="mb-4">Film ve Dizi Kataloğu</h1>
+
+    <p>İzlemek istediğin yapımı keşfet!</p>
+
+    <!-- Arama ve filtreleme alanı -->
+    <form method="get" action="@Url.Action("Index", "Movies")"
+          class="card card-body mb-4">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Film Ara</label>
+                <input type="text"
+                       name="searchText"
+                       value="@ViewBag.SearchText"
+                       class="form-control"
+                       placeholder="Film veya dizi adı..." />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Tür</label>
+                <select name="type" class="form-select">
+                    <option value="">Tümü</option>
+
+                    <option value="Film"
+                        selected="@(selectedType == "Film")">
+                        Film
+                    </option>
+
+                    <option value="Dizi"
+                        selected="@(selectedType == "Dizi")">
+                        Dizi
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Yıl</label>
+                <input type="number"
+                       name="year"
+                       value="@ViewBag.Year"
+                       class="form-control"
+                       placeholder="Örn. 2020" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Kategori</label>
+                <select name="genreId" class="form-select">
+                    <option value="">Tüm kategoriler</option>
+
+                    @foreach (var genre in genres)
+                    {
+                        <option value="@genre.Id"
+                            selected="@(selectedGenreId == genre.Id)">
+                            @genre.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit"
+                        class="btn btn-primary w-100">
+                    Ara
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- Film listesi -->
+    <h3 class="mb-3">Filmler ve Diziler</h3>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="row g-4">
+
+            @foreach (var movie in Model)
+            {
+                <div class="col-md-4 col-lg-3">
+
+                    <div class="card h-100 shadow-sm">
+
+                        @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
+                        {
+                            <img src="@movie.PosterUrl"
+                                 class="card-img-top"
+                                 alt="@movie.Title"
+                                 style="height:250px; object-fit:cover;" />
+                        }
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                @movie.Title
+                            </h5>
+
+                            <p class="card-text text-muted">
+                                @movie.Type
+                                @if (movie.ReleaseYear.HasValue)
+                                {
+                                    <span> - @movie.ReleaseYear</span>
+                                }
+                            </p>
+
+                            <p class="card-text">
+                                @(movie.Description?.Length > 100
+                                    ? movie.Description.Substring(0, 100) + "..."
+                                    : movie.Description)
+                            </p>
+
+                            <a href="@Url.Action("Details", "Movies",
+                                new { id = movie.Id })"
+                               class="btn btn-outline-primary">
+                                Detayları Gör
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Aradığın kriterlere uygun film veya dizi bulunamadı.
+        </div>
+    }
+
+</div>

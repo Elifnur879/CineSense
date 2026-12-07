@@ -426,3 +426,8 @@ FodyWeavers.xsd
 #*.lscache
 
 *.db
+# SQLite local database files
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
