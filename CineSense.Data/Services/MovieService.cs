@@ -24,15 +24,15 @@ namespace CineSense.Data.Services
                 .Include(movie => movie.Genres)
                 .AsNoTracking();
 
-            // Film adına veya açıklamasına göre arama
+            // Büyük-küçük harf duyarsız arama
             if (!string.IsNullOrWhiteSpace(searchText))
             {
-                string search = searchText.Trim();
+                string search = searchText.Trim().ToLowerInvariant();
 
                 query = query.Where(movie =>
-                    movie.Title.Contains(search) ||
+                    movie.Title.ToLower().Contains(search) ||
                     (movie.Description != null &&
-                     movie.Description.Contains(search)));
+                     movie.Description.ToLower().Contains(search)));
             }
 
             // Film veya dizi türüne göre filtreleme

@@ -1,8 +1,398 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using CineSense.Core.Entities
+@model IEnumerable<Movie>
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<style>
+
+    .cine-home {
+        background-color: #101014;
+        color: white;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .cine-hero {
+        padding: 85px 45px;
+        background: linear-gradient(
+            120deg,
+            #101014 20%,
+            #281218 65%,
+            #55151d 100%
+        );
+    }
+
+    .cine-label {
+        color: #ff4655;
+        font-size: 14px;
+        font-weight: bold;
+        letter-spacing: 3px;
+    }
+
+    .cine-title {
+        font-size: clamp(32px, 5vw, 56px);
+        font-weight: 800;
+        max-width: 750px;
+        line-height: 1.2;
+    }
+
+    .cine-description {
+        color: #b5b5bd;
+        font-size: 18px;
+        max-width: 650px;
+        line-height: 1.8;
+    }
+
+    .cine-button {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .cine-button:hover {
+        background-color: #b91c2c;
+        color: white;
+    }
+
+    .cine-search {
+        max-width: 650px;
+    }
+
+    .cine-search input {
+        background-color: #24242b;
+        color: white;
+        border: 1px solid #44444d;
+        padding: 14px;
+    }
+
+    .cine-search input::placeholder {
+        color: #aaaaaa;
+    }
+
+    .cine-search input:focus {
+        background-color: #24242b;
+        color: white;
+        border-color: #dc3545;
+        box-shadow: none;
+    }
+
+    .cine-section {
+        padding: 40px;
+    }
+
+    .cine-card {
+        background-color: #1c1c24;
+        border: 1px solid #30303a;
+        border-radius: 12px;
+        padding: 30px;
+        height: 100%;
+        transition: transform 0.2s,
+                    border-color 0.2s;
+    }
+
+    .cine-card:hover {
+        transform: translateY(-5px);
+        border-color: #dc3545;
+    }
+
+    .cine-card p {
+        color: #b5b5bd;
+        line-height: 1.7;
+    }
+
+    .cine-icon {
+        font-size: 38px;
+        margin-bottom: 15px;
+    }
+
+</style>
+
+<div class="cine-home">
+
+    <!-- Karşılama alanı -->
+    <section class="cine-hero">
+
+        <p class="cine-label">
+            SİNEMANIN DÜNYASINI KEŞFET
+        </p>
+
+        <h1 class="cine-title">
+
+            Bir sonraki favori filmini
+            <span style="color:#ff4655;">
+                keşfet.
+            </span>
+
+        </h1>
+
+        <p class="cine-description mt-4">
+
+            Binlerce filmi keşfet, izlediğin yapımları
+            puanla ve sinema dünyasında yeni
+            favorilerini bul.
+
+        </p>
+
+        <!-- Film arama alanı -->
+        <form asp-controller="Movies"
+              asp-action="Index"
+              method="get"
+              class="cine-search mt-4">
+
+            <div class="input-group">
+
+                <input type="text"
+                       name="searchText"
+                       class="form-control"
+                       aria-label="Film veya dizi ara"
+                       placeholder="Film veya dizi ara..." />
+
+                <button type="submit"
+                        class="cine-button">
+
+                    Ara
+
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- Katalog bağlantısı -->
+        <div class="mt-4 d-flex flex-wrap gap-3">
+
+            <a asp-controller="Movies"
+               asp-action="Index"
+               class="cine-button">
+
+                Kataloğu Keşfet →
+
+            </a>
+
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account"
+                   asp-action="Kayit"
+                   class="btn btn-outline-light px-4 py-2">
+
+                    Ücretsiz Kayıt Ol
+
+                </a>
+            }
+
+        </div>
+
+    </section>
+
+    <!-- Platform özellikleri -->
+    <section class="cine-section">
+
+        <h2 class="fw-bold mb-2">
+            CineSense ile Keşfet
+        </h2>
+
+        <p style="color:#b5b5bd;" class="mb-4">
+
+            Sinema deneyimini bir adım ileri taşı.
+
+        </p>
+
+        <div class="row g-4">
+
+            <!-- Film kataloğu -->
+            <div class="col-md-4">
+
+                <div class="cine-card">
+
+                    <div class="cine-icon">🎬</div>
+
+                    <h4>Film Kataloğu</h4>
+
+                    <p>
+
+                        Binlerce filmi incele.
+                        Yıla ve kategoriye göre
+                        filtreleme yap.
+
+                    </p>
+
+                    <a asp-controller="Movies"
+                       asp-action="Index"
+                       class="text-danger text-decoration-none">
+
+                        Filmleri keşfet →
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- Puanlama -->
+            <div class="col-md-4">
+
+                <div class="cine-card">
+
+                    <div class="cine-icon">⭐</div>
+
+                    <h4>Filmleri Puanla</h4>
+
+                    <p>
+
+                        İzlediğin filmlere 1 ile 5
+                        arasında puan ver ve
+                        değerlendirmelerini güncelle.
+
+                    </p>
+
+                    <a asp-controller="Movies"
+                       asp-action="Index"
+                       class="text-danger text-decoration-none">
+
+                        Puan vermeye başla →
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- Öneri sistemi -->
+            <div class="col-md-4">
+
+                <div class="cine-card">
+
+                    <div class="cine-icon">🤖</div>
+
+                    <h4>Akıllı Öneriler</h4>
+
+                    <p>
+
+                        Film zevkine ve
+                        değerlendirmelerine uygun
+                        kişiselleştirilmiş öneriler.
+
+                    </p>
+
+                    <span class="text-warning">
+
+                        Çok yakında
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+        <!-- Veritabanından gelen filmler -->
+    <section class="cine-section">
+
+        <div class="d-flex justify-content-between
+                    align-items-center mb-4">
+
+            <h2 class="fw-bold">
+                Keşfedilecek Filmler
+            </h2>
+
+            <a asp-controller="Movies"
+               asp-action="Index"
+               class="text-danger text-decoration-none">
+
+                Tümünü Gör →
+
+            </a>
+
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4">
+
+                @foreach (var movie in Model)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4">
+
+                        <div class="cine-card p-0 overflow-hidden
+                                    d-flex flex-column">
+
+                            <!-- Film posteri -->
+                            @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
+                            {
+                                <img src="@movie.PosterUrl"
+                                     alt="@movie.Title"
+                                     style="width:100%;
+                                            height:260px;
+                                            object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <div class="d-flex
+                                            align-items-center
+                                            justify-content-center"
+                                     style="height:260px;
+                                            background:#292930;
+                                            font-size:65px;">
+
+                                    🎬
+
+                                </div>
+                            }
+
+                            <!-- Film bilgileri -->
+                            <div class="p-3 d-flex flex-column flex-grow-1">
+
+                                <h5 class="fw-bold">
+                                    @movie.Title
+                                </h5>
+
+                                <p>
+                                    @movie.Type
+
+                                    @if (movie.ReleaseYear.HasValue)
+                                    {
+                                        <span>
+                                            · @movie.ReleaseYear
+                                        </span>
+                                    }
+                                </p>
+
+                                <!-- Film detay bağlantısı -->
+                                <a asp-controller="Movies"
+                                   asp-action="Details"
+                                   asp-route-id="@movie.Id"
+                                   class="btn btn-outline-danger
+                                          w-100 mt-auto">
+
+                                    Detayları Gör
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <p class="text-light">
+                Henüz film eklenmemiş.
+            </p>
+        }
+
+    </section>
+
 </div>

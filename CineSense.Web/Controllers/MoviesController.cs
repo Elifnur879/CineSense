@@ -1,6 +1,7 @@
-﻿
-using CineSense.Data.Services;
+﻿using CineSense.Data.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace CineSense.Web.Controllers
 {
@@ -24,17 +25,15 @@ namespace CineSense.Web.Controllers
             int? year,
             int? genreId)
         {
-            // Filmleri getir
             var movies = await _movieService.GetMoviesAsync(
                 searchText,
                 type,
                 year,
                 genreId);
 
-            // Tür listesini sayfaya gönder
-            ViewBag.Genres = await _movieService.GetGenresAsync();
+            ViewBag.Genres =
+                await _movieService.GetGenresAsync();
 
-            // Arama ve filtreleme değerlerini koru
             ViewBag.SearchText = searchText;
             ViewBag.Type = type;
             ViewBag.Year = year;
@@ -46,7 +45,8 @@ namespace CineSense.Web.Controllers
         // Film detay sayfası
         public async Task<IActionResult> Details(int id)
         {
-            var movie = await _movieService.GetMovieByIdAsync(id);
+            var movie =
+                await _movieService.GetMovieByIdAsync(id);
 
             if (movie == null)
             {
@@ -57,7 +57,7 @@ namespace CineSense.Web.Controllers
             ViewBag.AverageRating =
                 await _ratingService.GetAverageRatingAsync(id);
 
-            // Puan sayısını getir
+            // Puan veren kişi sayısını getir
             ViewBag.RatingCount =
                 await _ratingService.GetRatingCountAsync(id);
 
@@ -66,11 +66,51 @@ namespace CineSense.Web.Controllers
 
         // Puan verme işlemi
         [HttpPost]
-        public IActionResult Rate(int movieId, int score)
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Rate(
+            int movieId,
+            int score)
         {
-            TempData["RatingMessage"] =
-                "Puan verebilmek için önce kullanıcı girişi yapılmalıdır.";
+            // Giriş yapan kullanıcının ID'sini al
+            var userIdText = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
 
+            // Kullanıcı ID'sini int türüne dönüştür
+            if (!int.TryParse(userIdText, out int userId))
+            {
+                return RedirectToAction(
+                    "Giris", "Account");
+            }
+
+            // Puanın geçerli olup olmadığını kontrol et
+            if (score < 1 || score > 5)
+            {
+                TempData["RatingMessage"] =
+                    "Puan 1 ile 5 arasında olmalıdır.";
+
+                return RedirectToAction(
+                    "Details",
+                    new { id = movieId });
+            }
+
+            // Puanı veritabanına kaydet
+            bool success =
+                await _ratingService.AddOrUpdateRatingAsync(
+                    userId,
+                    movieId,
+                    score);
+
+            if (!success)
+            {
+                return NotFound();
+            }
+
+            // Başarı mesajı
+            TempData["RatingMessage"] =
+                "Puanınız başarıyla kaydedildi.";
+
+            // Film detay sayfasına geri dön
             return RedirectToAction(
                 "Details",
                 new { id = movieId });

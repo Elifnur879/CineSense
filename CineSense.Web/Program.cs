@@ -5,7 +5,15 @@ using CineSense.ML;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-var builder = WebApplication.CreateBuilder(args);
+// TMDB aktarım komutu kontrolü
+bool importTmdb = args.Contains("--import-tmdb");
+
+// Özel komutu ASP.NET Core argümanlarından çıkar
+var webArgs = args
+    .Where(arg => arg != "--import-tmdb")
+    .ToArray();
+
+var builder = WebApplication.CreateBuilder(webArgs);
 
 // Veritabanı bağlantısı
 builder.Services.AddDbContext<CineSenseDbContext>(
@@ -27,6 +35,16 @@ builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<MovieService>();
 builder.Services.AddScoped<RatingService>();
 builder.Services.AddScoped<MovieLensImportService>();
+
+// Kişi 2 - TMDB servisleri
+builder.Services.AddHttpClient<TmdbService>();
+builder.Services.AddScoped<MovieEnrichmentService>();
+
+// API anahtarının standart HttpClient loglarında
+// görünmesini engelle
+builder.Logging.AddFilter(
+    "System.Net.Http.HttpClient.TmdbService",
+    LogLevel.None);
 
 // Kullanıcı giriş sistemi
 builder.Services
@@ -79,6 +97,66 @@ using (var scope = app.Services.CreateScope())
     {
         Console.WriteLine("movies.csv dosyası bulunamadı!");
     }
+}
+
+// Kişi 2 - Bağımsız TMDB veri aktarımı
+if (importTmdb)
+{
+    using var enrichmentScope = app.Services.CreateScope();
+
+    var enrichmentService = enrichmentScope.ServiceProvider
+        .GetRequiredService<MovieEnrichmentService>();
+
+    // API anahtarını güvenli ayarlardan al
+    string? apiKey = app.Configuration["TMDB:ApiKey"];
+
+    // MovieLens ve TMDB eşleştirme dosyası
+    string linksFilePath = Path.Combine(
+        AppContext.BaseDirectory,
+        "Data",
+        "MovieLens",
+        "links.csv");
+
+    if (string.IsNullOrWhiteSpace(apiKey))
+    {
+        Console.WriteLine("TMDB API anahtari bulunamadi.");
+        Environment.ExitCode = 1;
+        return;
+    }
+
+    if (!File.Exists(linksFilePath))
+    {
+        Console.WriteLine("links.csv dosyasi bulunamadi.");
+        Environment.ExitCode = 1;
+        return;
+    }
+
+    Console.WriteLine("==============================");
+    Console.WriteLine("TMDB TOPLU VERI AKTARIMI");
+    Console.WriteLine("==============================");
+
+    try
+    {
+        // En fazla 100 eksik filmi güncelle
+        await enrichmentService.EnrichMoviesAsync(
+            linksFilePath,
+            apiKey,
+            500);
+
+        Console.WriteLine("==============================");
+        Console.WriteLine("TMDB aktarim islemi sona erdi.");
+        Console.WriteLine("==============================");
+    }
+    catch (Exception)
+    {
+        Console.WriteLine(
+            "TMDB aktarimi sirasinda hata olustu.");
+
+        Environment.ExitCode = 1;
+    }
+
+    // Aktarım bittikten sonra siteyi başlatma
+    return;
 }
 
 // Hata yönetimi
