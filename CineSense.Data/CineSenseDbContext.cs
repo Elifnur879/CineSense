@@ -19,6 +19,8 @@ public class CineSenseDbContext : DbContext
     public DbSet<Movie> Movies => Set<Movie>();
     public DbSet<Genre> Genres => Set<Genre>();
     public DbSet<Rating> Ratings => Set<Rating>();
+    public DbSet<ModelSurumu> ModelSurumleri => Set<ModelSurumu>();
+    public DbSet<SistemLog> SistemLoglari => Set<SistemLog>();
 
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)

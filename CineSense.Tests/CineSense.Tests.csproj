@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CineSense.ML\CineSense.ML.csproj" />
+    <ProjectReference Include="..\CineSense.Data\CineSense.Data.csproj" />
   </ItemGroup>
 
 	<ItemGroup>

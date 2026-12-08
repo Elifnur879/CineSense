@@ -35,6 +35,8 @@ builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<MovieService>();
 builder.Services.AddScoped<RatingService>();
 builder.Services.AddScoped<MovieLensImportService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IModelEgitimService, ModelEgitimService>();
 
 // Kişi 2 - TMDB servisleri
 builder.Services.AddHttpClient<TmdbService>();
