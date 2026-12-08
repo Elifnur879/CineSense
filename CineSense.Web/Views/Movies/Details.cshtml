@@ -1,0 +1,425 @@
+﻿@using CineSense.Core.Entities
+@model Movie
+
+@{
+    ViewData["Title"] = Model.Title;
+
+    double averageRating = ViewBag.AverageRating;
+    int ratingCount = ViewBag.RatingCount;
+}
+
+<style>
+
+    .detail-page {
+        background: #101014;
+        color: white;
+        padding: 35px;
+        border-radius: 16px;
+    }
+
+    .detail-poster {
+        width: 100%;
+        border-radius: 12px;
+        object-fit: cover;
+    }
+
+    .detail-placeholder {
+        min-height: 450px;
+        background: linear-gradient(
+            135deg,
+            #292930,
+            #371b24
+        );
+        border: 1px solid #30303a;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .detail-placeholder-icon {
+        font-size: 85px;
+    }
+
+    .detail-title {
+        font-size: clamp(28px, 4vw, 42px);
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .detail-muted {
+        color: #b5b5bd;
+    }
+
+    .detail-type {
+        background: #dc3545;
+        color: white;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .detail-info {
+        background: #292930;
+        color: #dddddd;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .detail-section {
+        background: #1c1c24;
+        border: 1px solid #30303a;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+    .detail-section h4 {
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .detail-description {
+        color: #b5b5bd;
+        line-height: 1.8;
+    }
+
+    .rating-value {
+        color: #ffc107;
+        font-size: 38px;
+        font-weight: 800;
+    }
+
+    .rating-select {
+        background-color: #292930;
+        border: 1px solid #44444d;
+        color: white;
+        color-scheme: dark;
+        padding: 12px;
+    }
+
+    .rating-select:focus {
+        background-color: #292930;
+        color: white;
+        border-color: #dc3545;
+        box-shadow: none;
+    }
+
+    .genre-tag {
+        display: inline-block;
+        background: #292930;
+        border: 1px solid #44444d;
+        color: #eeeeee;
+        padding: 8px 14px;
+        border-radius: 20px;
+        margin: 4px;
+        font-size: 14px;
+    }
+
+    .detail-warning {
+        background: #302819;
+        border: 1px solid #70551d;
+        color: #ffd36a;
+        border-radius: 8px;
+        padding: 15px;
+    }
+
+    .detail-message {
+        background: #25313b;
+        border: 1px solid #426078;
+        color: #b9dcff;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+</style>
+
+<div class="detail-page">
+
+    <!-- Kataloğa geri dön -->
+    <a asp-controller="Movies"
+       asp-action="Index"
+       class="btn btn-outline-light mb-4">
+
+        ← Kataloğa Dön
+
+    </a>
+
+    <div class="row g-4">
+
+        <!-- Film posteri -->
+        <div class="col-md-4">
+
+            @if (!string.IsNullOrWhiteSpace(Model.PosterUrl))
+            {
+                <img src="@Model.PosterUrl"
+                     alt="@Model.Title"
+                     class="detail-poster" />
+            }
+            else
+            {
+                <div class="detail-placeholder">
+
+                    <div class="detail-placeholder-icon">
+                        🎬
+                    </div>
+
+                    <p class="detail-muted mt-3">
+                        Poster bulunamadı
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- Film bilgileri -->
+        <div class="col-md-8">
+
+            <p class="text-danger fw-bold"
+               style="letter-spacing:3px;">
+
+                CINESENSE KEŞFET
+
+            </p>
+
+            <h1 class="detail-title mb-4">
+
+                @Model.Title
+
+            </h1>
+
+            <!-- Tür, yıl ve süre -->
+            <div class="d-flex flex-wrap gap-2 mb-4">
+
+                <span class="detail-type">
+
+                    @Model.Type
+
+                </span>
+
+                @if (Model.ReleaseYear.HasValue)
+                {
+                    <span class="detail-info">
+
+                        📅 @Model.ReleaseYear
+
+                    </span>
+                }
+
+                @if (Model.Duration.HasValue)
+                {
+                    <span class="detail-info">
+
+                        ⏱ @Model.Duration dakika
+
+                    </span>
+                }
+
+            </div>
+
+            <!-- Film açıklaması -->
+            <div class="detail-section">
+
+                <h4>Film Hakkında</h4>
+
+                <p class="detail-description mb-0">
+
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "Bu yapım için henüz açıklama eklenmemiş."
+                        : Model.Description)
+
+                </p>
+
+            </div>
+
+            <!-- İzleyici puanı -->
+            <div class="detail-section">
+
+                <h4>İzleyici Puanı</h4>
+
+                @if (ratingCount > 0)
+                {
+                    <div class="rating-value">
+
+                        ★ @averageRating.ToString("0.0")
+
+                        <span style="font-size:20px;
+                                     color:#b5b5bd;">
+
+                            / 5
+
+                        </span>
+
+                    </div>
+
+                    <p class="detail-muted mb-0">
+
+                        @ratingCount kişi puan verdi.
+
+                    </p>
+                }
+                else
+                {
+                    <p class="detail-muted mb-0">
+
+                        Henüz puan verilmemiş.
+                        İlk değerlendiren sen ol!
+
+                    </p>
+                }
+
+            </div>
+
+            <!-- Puanlama bilgilendirme mesajı -->
+            @if (TempData["RatingMessage"] != null)
+            {
+                <div class="detail-message"
+                     role="status">
+
+                    @TempData["RatingMessage"]
+
+                </div>
+            }
+
+            <!-- Puan verme alanı -->
+            <div class="detail-section">
+
+                <h4>Bu Filme Puan Ver</h4>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Movies"
+                          asp-action="Rate"
+                          asp-antiforgery="true"
+                          method="post">
+
+                        <!-- Film ID'si -->
+                        <input type="hidden"
+                               name="movieId"
+                               value="@Model.Id" />
+
+                        <label for="score"
+                               class="form-label">
+
+                            Bu filmi nasıl değerlendirirsin?
+
+                        </label>
+
+                        <!-- Puan seçimi -->
+                        <select name="score"
+                                id="score"
+                                class="form-select rating-select mb-3"
+                                required>
+
+                            <option value="" selected disabled>
+                                Puan seçiniz
+                            </option>
+
+                            <option value="5">
+                                5 ⭐⭐⭐⭐⭐ - Mükemmel
+                            </option>
+
+                            <option value="4">
+                                4 ⭐⭐⭐⭐ - Çok İyi
+                            </option>
+
+                            <option value="3">
+                                3 ⭐⭐⭐ - İyi
+                            </option>
+
+                            <option value="2">
+                                2 ⭐⭐ - Kötü
+                            </option>
+
+                            <option value="1">
+                                1 ⭐ - Çok Kötü
+                            </option>
+
+                        </select>
+
+                        <button type="submit"
+                                class="btn btn-danger w-100 py-2">
+
+                            Puan Ver
+
+                        </button>
+
+                    </form>
+
+                    <p class="detail-muted small mt-3 mb-0">
+
+                        Tekrar puan verirseniz önceki
+                        puanınız güncellenir.
+
+                    </p>
+                }
+                else
+                {
+                    <!-- Giriş yapmamış kullanıcı -->
+                    <div class="detail-warning mb-3">
+
+                        Puan verebilmek için giriş yapmalısınız.
+
+                    </div>
+
+                    <a asp-controller="Account"
+                       asp-action="Giris"
+                       class="btn btn-danger w-100 py-2">
+
+                        Giriş Yap
+
+                    </a>
+
+                    <p class="detail-muted small mt-3 mb-0">
+
+                        Henüz hesabın yok mu?
+
+                        <a asp-controller="Account"
+                           asp-action="Kayit"
+                           style="color:#ff4655;">
+
+                            Kayıt Ol
+
+                        </a>
+
+                    </p>
+                }
+
+            </div>
+
+            <!-- Film kategorileri -->
+            <div class="detail-section">
+
+                <h4>Kategoriler</h4>
+
+                @if (Model.Genres != null && Model.Genres.Any())
+                {
+                    @foreach (var genre in Model.Genres)
+                    {
+                        <span class="genre-tag">
+
+                            @genre.Name
+
+                        </span>
+                    }
+                }
+                else
+                {
+                    <p class="detail-muted mb-0">
+
+                        Henüz kategori eklenmemiş.
+
+                    </p>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

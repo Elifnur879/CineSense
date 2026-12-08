@@ -5,19 +5,71 @@ namespace CineSense.Data;
 
 public class CineSenseDbContext : DbContext
 {
-    public CineSenseDbContext(DbContextOptions<CineSenseDbContext> options) : base(options) { }
+    public CineSenseDbContext(
+        DbContextOptions<CineSenseDbContext> options)
+        : base(options)
+    {
+    }
 
+    // Kullanıcı ve yorum tabloları
     public DbSet<User> Users => Set<User>();
     public DbSet<Review> Reviews => Set<Review>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
-        modelBuilder.Entity<User>().HasIndex(u => u.KullaniciAdi).IsUnique();
+    // Film, tür ve puan tabloları
+    public DbSet<Movie> Movies => Set<Movie>();
+    public DbSet<Genre> Genres => Set<Genre>();
+    public DbSet<Rating> Ratings => Set<Rating>();
+    public DbSet<ModelSurumu> ModelSurumleri => Set<ModelSurumu>();
+    public DbSet<SistemLog> SistemLoglari => Set<SistemLog>();
 
+    protected override void OnModelCreating(
+        ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Kullanıcı e-posta kontrolü
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
+
+        // Kullanıcı adı kontrolü
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.KullaniciAdi)
+            .IsUnique();
+
+        // Kullanıcı - Yorum ilişkisi
         modelBuilder.Entity<Review>()
             .HasOne(r => r.User)
             .WithMany(u => u.Yorumlar)
             .HasForeignKey(r => r.UserId);
+
+        // Film - Tür ilişkisi
+        modelBuilder.Entity<Movie>()
+            .HasMany(m => m.Genres)
+            .WithMany(g => g.Movies)
+            .UsingEntity("MovieGenres");
+
+        // Film - Puan ilişkisi
+        modelBuilder.Entity<Rating>()
+            .HasOne(r => r.Movie)
+            .WithMany(m => m.Ratings)
+            .HasForeignKey(r => r.MovieId);
+
+        // Kullanıcı - Puan ilişkisi
+        modelBuilder.Entity<Rating>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(r => r.UserId);
+
+        // Aynı kullanıcı aynı filme bir kez puan verebilir
+        modelBuilder.Entity<Rating>()
+            .HasIndex(r => new { r.UserId, r.MovieId })
+            .IsUnique();
+
+        // Film - Yorum ilişkisi
+        modelBuilder.Entity<Review>()
+            .HasOne<Movie>()
+            .WithMany()
+            .HasForeignKey(r => r.MovieId);
     }
 }

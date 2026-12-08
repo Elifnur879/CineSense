@@ -426,3 +426,10 @@ FodyWeavers.xsd
 #*.lscache
 
 *.db
+# SQLite local database files
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+# TMDB aktarim ilerleme dosyasi
+tmdb_processed.txt
