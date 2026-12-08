@@ -1,0 +1,68 @@
+﻿@model FilmYorumlariViewModel
+@{
+    ViewData["Title"] = "Yorumlar";
+}
+
+<h1>Film #@Model.MovieId yorumları</h1>
+<p class="text-muted">Film kataloğu hazır olunca burada gerçek film adı görünecek.</p>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-action="Ekle" method="post" class="mb-4">
+        <input type="hidden" name="MovieId" value="@Model.MovieId" />
+        <div class="mb-2">
+            <textarea name="Metin" class="form-control" rows="3" maxlength="2000"
+                      placeholder="Yorumunu yaz..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Yorum Yap</button>
+    </form>
+}
+else
+{
+    <p>
+        Yorum yazmak için
+        <a asp-controller="Account" asp-action="Giris">giriş yap</a> ya da
+        <a asp-controller="Account" asp-action="Kayit">kayıt ol</a>.
+    </p>
+}
+
+@if (!Model.Yorumlar.Any())
+{
+    <p>Henüz yorum yok.</p>
+}
+
+@foreach (var y in Model.Yorumlar)
+{
+    var renk = y.DuyguEtiketi == "Olumlu" ? "success"
+             : y.DuyguEtiketi == "Olumsuz" ? "danger"
+             : "secondary";
+    var benimYorumum = User.Identity?.IsAuthenticated == true
+        && User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == y.UserId.ToString();
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <strong>@y.User?.KullaniciAdi</strong>
+                <span class="badge bg-@renk">@y.DuyguEtiketi</span>
+            </div>
+            <p class="mt-2 mb-1">@y.Metin</p>
+            <small class="text-muted">
+                @y.Tarih.ToLocalTime().ToString("dd.MM.yyyy HH:mm") &middot;
+                duygu skoru: @y.DuyguSkoru.ToString("0.00")
+            </small>
+
+            @if (benimYorumum)
+            {
+                <form asp-action="Sil" asp-route-id="@y.Id" method="post" class="mt-2">
+                    <input type="hidden" name="movieId" value="@Model.MovieId" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                </form>
+            }
+        </div>
+    </div>
+}}

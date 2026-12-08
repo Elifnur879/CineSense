@@ -1,6 +1,12 @@
 ﻿using Microsoft.ML;
 using Microsoft.ML.Data;
 
+if (args.Length > 0 && args[0] == "esik")
+{
+    EsikAnalizi.Calistir();
+    return;
+}
+
 var ml = new MLContext(seed: 1);
 
 

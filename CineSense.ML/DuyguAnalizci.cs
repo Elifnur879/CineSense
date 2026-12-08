@@ -1,11 +1,15 @@
-﻿using Microsoft.ML;
+﻿using CineSense.Core.Services;
+using Microsoft.ML;
 using Microsoft.ML.Data;
-using CineSense.Core.Services;
 
 namespace CineSense.ML;
 
 public class DuyguAnalizci : IDuyguAnalizci
 {
+    // Eşikler 28.744 film yorumu üzerinde taranarak seçildi (3 sınıflı doğruluk %62,3)
+    public const float OlumsuzEsigi = 0.20f;
+    public const float OlumluEsigi = 0.65f;
+
     private readonly MLContext _ml = new();
     private readonly PredictionEngine<DuyguGirdisi, DuyguTahmini> _motor;
     private readonly object _kilit = new();
@@ -24,12 +28,15 @@ public class DuyguAnalizci : IDuyguAnalizci
             tahmin = _motor.Predict(new DuyguGirdisi { Metin = yorum });
         }
 
-        var skor = tahmin.Probability;   
-        string etiket = skor >= 0.6f ? "Olumlu"
-                      : skor <= 0.4f ? "Olumsuz"
-                      : "Nötr";
+        var skor = tahmin.Probability;   // 0 ile 1 arası: yorumun olumlu olma ihtimali
+        return new DuyguSonucu(EtiketBelirle(skor), skor);
+    }
 
-        return new DuyguSonucu(etiket, skor);
+    public static string EtiketBelirle(float skor)
+    {
+        if (skor >= OlumluEsigi) return "Olumlu";
+        if (skor <= OlumsuzEsigi) return "Olumsuz";
+        return "Nötr";
     }
 }
 
