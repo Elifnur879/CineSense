@@ -33,6 +33,43 @@ namespace CineSense.Data.Migrations
                     b.ToTable("Genres");
                 });
 
+            modelBuilder.Entity("CineSense.Core.Entities.ModelSurumu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("Accuracy")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("EgitimTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("F1Skoru")
+                        .HasColumnType("REAL");
+
+                    b.Property<double?>("Mae")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("ModelTipi")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("Rmse")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Surum")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VeriSayisi")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ModelSurumleri");
+                });
+
             modelBuilder.Entity("CineSense.Core.Entities.Movie", b =>
                 {
                     b.Property<int>("Id")
@@ -129,6 +166,32 @@ namespace CineSense.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Reviews");
+                });
+
+            modelBuilder.Entity("CineSense.Core.Entities.SistemLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Islem")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Mesaj")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Seviye")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SistemLoglari");
                 });
 
             modelBuilder.Entity("CineSense.Core.Entities.User", b =>

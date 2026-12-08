@@ -27,6 +27,8 @@ builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<MovieService>();
 builder.Services.AddScoped<RatingService>();
 builder.Services.AddScoped<MovieLensImportService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IModelEgitimService, ModelEgitimService>();
 
 // Kullanıcı giriş sistemi
 builder.Services
