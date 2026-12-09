@@ -1,4 +1,5 @@
-﻿using CineSense.Core.Entities;
+﻿
+using CineSense.Core.Entities;
 using CineSense.Data;
 using CineSense.Data.Services;
 using Xunit;
@@ -7,20 +8,43 @@ namespace CineSense.Tests;
 
 public class ReviewServiceTests
 {
-    private static async Task<User> KullaniciOlustur(CineSenseDbContext db, string ad)
+    private static async Task<User> KullaniciOlustur(
+        CineSenseDbContext db, string ad)
     {
-        var sonuc = await new AuthService(db).KayitOl(ad, ad + "@ornek.com", "123456");
+        var sonuc = await new AuthService(db)
+            .KayitOl(ad, ad + "@ornek.com", "123456");
+
         return sonuc.Kullanici!;
+    }
+
+    // Testler için geçerli bir film oluşturur.
+    private static async Task<Movie> FilmOlustur(
+        CineSenseDbContext db, string baslik)
+    {
+        var film = new Movie
+        {
+            Title = baslik
+        };
+
+        db.Movies.Add(film);
+        await db.SaveChangesAsync();
+
+        return film;
     }
 
     [Fact]
     public async Task YorumEkle_DuyguSonucunuKaydetmeli()
     {
         using var vt = new TestVeritabani();
-        var kullanici = await KullaniciOlustur(vt.Db, "elif");
-        var servis = new ReviewService(vt.Db, new SahteDuyguAnalizci("Olumsuz", 0.1f));
 
-        var yorum = await servis.YorumEkle(kullanici.Id, 1, "Hiç beğenmedim");
+        var kullanici = await KullaniciOlustur(vt.Db, "elif");
+        var film = await FilmOlustur(vt.Db, "Test Filmi");
+
+        var servis = new ReviewService(
+            vt.Db, new SahteDuyguAnalizci("Olumsuz", 0.1f));
+
+        var yorum = await servis.YorumEkle(
+            kullanici.Id, film.Id, "Hiç beğenmedim");
 
         Assert.Equal("Olumsuz", yorum.DuyguEtiketi);
         Assert.Equal(0.1f, yorum.DuyguSkoru);
@@ -31,33 +55,49 @@ public class ReviewServiceTests
     public async Task YorumEkle_BosYorum_HataFirlatmali()
     {
         using var vt = new TestVeritabani();
+
         var kullanici = await KullaniciOlustur(vt.Db, "elif");
-        var servis = new ReviewService(vt.Db, new SahteDuyguAnalizci());
+        var film = await FilmOlustur(vt.Db, "Test Filmi");
+
+        var servis = new ReviewService(
+            vt.Db, new SahteDuyguAnalizci());
 
         await Assert.ThrowsAsync<ArgumentException>(
-            () => servis.YorumEkle(kullanici.Id, 1, "   "));
+            () => servis.YorumEkle(kullanici.Id, film.Id, "   "));
     }
 
     [Fact]
     public async Task YorumEkle_CokUzunYorum_HataFirlatmali()
     {
         using var vt = new TestVeritabani();
+
         var kullanici = await KullaniciOlustur(vt.Db, "elif");
-        var servis = new ReviewService(vt.Db, new SahteDuyguAnalizci());
+        var film = await FilmOlustur(vt.Db, "Test Filmi");
+
+        var servis = new ReviewService(
+            vt.Db, new SahteDuyguAnalizci());
 
         await Assert.ThrowsAsync<ArgumentException>(
-            () => servis.YorumEkle(kullanici.Id, 1, new string('a', 2001)));
+            () => servis.YorumEkle(
+                kullanici.Id, film.Id, new string('a', 2001)));
     }
 
     [Fact]
     public async Task YorumSil_KendiYorumunuSilebilmeli()
     {
         using var vt = new TestVeritabani();
-        var kullanici = await KullaniciOlustur(vt.Db, "elif");
-        var servis = new ReviewService(vt.Db, new SahteDuyguAnalizci());
-        var yorum = await servis.YorumEkle(kullanici.Id, 1, "Güzel film");
 
-        var silindi = await servis.YorumSil(yorum.Id, kullanici.Id);
+        var kullanici = await KullaniciOlustur(vt.Db, "elif");
+        var film = await FilmOlustur(vt.Db, "Test Filmi");
+
+        var servis = new ReviewService(
+            vt.Db, new SahteDuyguAnalizci());
+
+        var yorum = await servis.YorumEkle(
+            kullanici.Id, film.Id, "Güzel film");
+
+        var silindi = await servis.YorumSil(
+            yorum.Id, kullanici.Id);
 
         Assert.True(silindi);
         Assert.Empty(vt.Db.Reviews);
@@ -67,12 +107,19 @@ public class ReviewServiceTests
     public async Task YorumSil_BaskasininYorumunuSilememeli()
     {
         using var vt = new TestVeritabani();
+
         var sahibi = await KullaniciOlustur(vt.Db, "elif");
         var baskasi = await KullaniciOlustur(vt.Db, "ayse");
-        var servis = new ReviewService(vt.Db, new SahteDuyguAnalizci());
-        var yorum = await servis.YorumEkle(sahibi.Id, 1, "Güzel film");
+        var film = await FilmOlustur(vt.Db, "Test Filmi");
 
-        var silindi = await servis.YorumSil(yorum.Id, baskasi.Id);
+        var servis = new ReviewService(
+            vt.Db, new SahteDuyguAnalizci());
+
+        var yorum = await servis.YorumEkle(
+            sahibi.Id, film.Id, "Güzel film");
+
+        var silindi = await servis.YorumSil(
+            yorum.Id, baskasi.Id);
 
         Assert.False(silindi);
         Assert.Single(vt.Db.Reviews);
@@ -82,15 +129,30 @@ public class ReviewServiceTests
     public async Task FilmYorumlari_SadeceIlgiliFilminYorumlariniGetirmeli()
     {
         using var vt = new TestVeritabani();
-        var kullanici = await KullaniciOlustur(vt.Db, "elif");
-        var servis = new ReviewService(vt.Db, new SahteDuyguAnalizci());
-        await servis.YorumEkle(kullanici.Id, 1, "Birinci film, birinci yorum");
-        await servis.YorumEkle(kullanici.Id, 1, "Birinci film, ikinci yorum");
-        await servis.YorumEkle(kullanici.Id, 2, "İkinci film yorumu");
 
-        var yorumlar = await servis.FilmYorumlari(1);
+        var kullanici = await KullaniciOlustur(vt.Db, "elif");
+
+        var film1 = await FilmOlustur(vt.Db, "Birinci Film");
+        var film2 = await FilmOlustur(vt.Db, "İkinci Film");
+
+        var servis = new ReviewService(
+            vt.Db, new SahteDuyguAnalizci());
+
+        await servis.YorumEkle(
+            kullanici.Id, film1.Id, "Birinci film, birinci yorum");
+
+        await servis.YorumEkle(
+            kullanici.Id, film1.Id, "Birinci film, ikinci yorum");
+
+        await servis.YorumEkle(
+            kullanici.Id, film2.Id, "İkinci film yorumu");
+
+        var yorumlar = await servis.FilmYorumlari(film1.Id);
 
         Assert.Equal(2, yorumlar.Count);
-        Assert.All(yorumlar, y => Assert.Equal(1, y.MovieId));
+
+        Assert.All(yorumlar,
+            y => Assert.Equal(film1.Id, y.MovieId));
     }
 }
+
