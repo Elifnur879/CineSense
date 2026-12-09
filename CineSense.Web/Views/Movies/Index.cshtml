@@ -11,6 +11,11 @@
 
     int? selectedGenreId = ViewBag.GenreId == null
         ? null : (int)ViewBag.GenreId;
+
+        // Sayfalama bilgileri
+int currentPage = ViewBag.CurrentPage ?? 1;
+int totalPages = ViewBag.TotalPages ?? 1;
+int totalMovies = ViewBag.TotalMovies ?? 0;
 }
 
 <style>
@@ -298,7 +303,7 @@
 
         <span class="catalog-subtitle">
 
-            @(Model?.Count ?? 0) sonuç bulundu
+          @totalMovies sonuç bulundu
 
         </span>
 
@@ -429,5 +434,46 @@
 
         </div>
     }
+    <!-- Sayfalama butonları -->
+@if (totalPages > 1)
+{
+    <div class="d-flex justify-content-center
+                align-items-center gap-3 mt-5">
 
+        @if (currentPage > 1)
+        {
+            <a asp-action="Index"
+               asp-route-page="@(currentPage - 1)"
+               asp-route-searchText="@ViewBag.SearchText"
+               asp-route-type="@ViewBag.Type"
+               asp-route-year="@ViewBag.Year"
+               asp-route-genreId="@ViewBag.GenreId"
+               class="btn btn-outline-light">
+
+                Önceki
+
+            </a>
+        }
+
+        <span class="text-light">
+            Sayfa @currentPage / @totalPages
+        </span>
+
+        @if (currentPage < totalPages)
+        {
+            <a asp-action="Index"
+               asp-route-page="@(currentPage + 1)"
+               asp-route-searchText="@ViewBag.SearchText"
+               asp-route-type="@ViewBag.Type"
+               asp-route-year="@ViewBag.Year"
+               asp-route-genreId="@ViewBag.GenreId"
+               class="btn btn-danger">
+
+                Sonraki
+
+            </a>
+        }
+
+    </div>
+}
 </div>

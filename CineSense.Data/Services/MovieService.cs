@@ -8,47 +8,47 @@ namespace CineSense.Data.Services
     {
         private readonly CineSenseDbContext _context;
 
+        // Constructor
         public MovieService(CineSenseDbContext context)
         {
             _context = context;
         }
 
-        // Filmleri listeleme, arama ve filtreleme
-        public async Task<List<Movie>> GetMoviesAsync(
-            string? searchText = null,
-            string? type = null,
-            int? year = null,
-            int? genreId = null)
+        // Arama ve filtreleme sorgusu
+        private IQueryable<Movie> CreateMovieQuery(
+            string? searchText,
+            string? type,
+            int? year,
+            int? genreId)
         {
-            var query = _context.Movies
-                .Include(movie => movie.Genres)
-                .AsNoTracking();
+            var query = _context.Movies.AsNoTracking();
 
-            // Büyük-küçük harf duyarsız arama
+            // Film adına veya açıklamasına göre arama
             if (!string.IsNullOrWhiteSpace(searchText))
             {
                 string search = searchText.Trim().ToLowerInvariant();
 
                 query = query.Where(movie =>
-                    movie.Title.ToLower().Contains(search) ||
-                    (movie.Description != null &&
-                     movie.Description.ToLower().Contains(search)));
+                    movie.Title.ToLower().Contains(search)
+                    || (movie.Description != null
+                    && movie.Description.ToLower().Contains(search)));
             }
 
-            // Film veya dizi türüne göre filtreleme
+            // Film veya dizi filtresi
             if (!string.IsNullOrWhiteSpace(type))
             {
-                query = query.Where(movie => movie.Type == type);
+                query = query.Where(movie =>
+                    movie.Type == type);
             }
 
-            // Çıkış yılına göre filtreleme
+            // Çıkış yılı filtresi
             if (year.HasValue)
             {
                 query = query.Where(movie =>
                     movie.ReleaseYear == year.Value);
             }
 
-            // Film türüne (komedi, dram vb.) göre filtreleme
+            // Kategori filtresi
             if (genreId.HasValue)
             {
                 query = query.Where(movie =>
@@ -56,12 +56,74 @@ namespace CineSense.Data.Services
                         genre.Id == genreId.Value));
             }
 
-            return await query
+            return query;
+        }
+
+        // Filmleri listele
+        public async Task<List<Movie>> GetMoviesAsync(
+            string? searchText = null,
+            string? type = null,
+            int? year = null,
+            int? genreId = null)
+        {
+            return await CreateMovieQuery(
+                    searchText, type, year, genreId)
+                .Include(movie => movie.Genres)
                 .OrderBy(movie => movie.Title)
+                .ThenBy(movie => movie.Id)
                 .ToListAsync();
         }
 
-        // Bir filmin detaylarını getirme
+        // Filmleri sayfalara bölerek getir
+        public async Task<List<Movie>> GetPagedMoviesAsync(
+            string? searchText = null,
+            string? type = null,
+            int? year = null,
+            int? genreId = null,
+            int page = 1,
+            int pageSize = 24)
+        {
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            return await CreateMovieQuery(
+                    searchText, type, year, genreId)
+                .Include(movie => movie.Genres)
+                .OrderBy(movie => movie.Title)
+                .ThenBy(movie => movie.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+        }
+
+        // Filtrelere uygun toplam film sayısını getir
+        public async Task<int> GetMovieCountAsync(
+            string? searchText = null,
+            string? type = null,
+            int? year = null,
+            int? genreId = null)
+        {
+            return await CreateMovieQuery(
+                    searchText, type, year, genreId)
+                .CountAsync();
+        }
+
+        // Ana sayfa için afişli filmlere öncelik ver
+        public async Task<List<Movie>> GetFeaturedMoviesAsync(
+            int count = 6)
+        {
+            return await _context.Movies
+                .AsNoTracking()
+                .Include(movie => movie.Genres)
+                .OrderByDescending(movie =>
+                    movie.PosterUrl != null
+                    && movie.PosterUrl != "")
+                .ThenBy(movie => movie.MovieLensId)
+                .Take(count)
+                .ToListAsync();
+        }
+
+        // ID numarasına göre film detaylarını getir
         public async Task<Movie?> GetMovieByIdAsync(int id)
         {
             return await _context.Movies
@@ -70,7 +132,7 @@ namespace CineSense.Data.Services
                 .FirstOrDefaultAsync(movie => movie.Id == id);
         }
 
-        // Film türlerini listeleme
+        // Bütün film kategorilerini getir
         public async Task<List<Genre>> GetGenresAsync()
         {
             return await _context.Genres
