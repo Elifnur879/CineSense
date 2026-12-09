@@ -1,0 +1,41 @@
+@model CineSense.Web.ViewComponents.IzlemeListesiButonuModel
+
+@* Kişi 3 - Film detay sayfasındaki izleme listesi butonu *@
+
+@if (!Model.GirisYapildi)
+{
+    <a asp-controller="Account"
+       asp-action="Giris"
+       class="btn btn-outline-light w-100 py-2">
+        📋 İzleme listesine eklemek için giriş yap
+    </a>
+}
+else if (Model.Listede)
+{
+    <form asp-controller="IzlemeListesi"
+          asp-action="Cikar"
+          method="post">
+        <input type="hidden" name="movieId" value="@Model.MovieId" />
+        <input type="hidden" name="returnUrl" value="@Model.DonusAdresi" />
+        <button type="submit" class="btn btn-outline-light w-100 py-2">
+            ✔ İzleme listende • Çıkar
+        </button>
+    </form>
+}
+else
+{
+    <form asp-controller="IzlemeListesi"
+          asp-action="Ekle"
+          method="post">
+        <input type="hidden" name="movieId" value="@Model.MovieId" />
+        <input type="hidden" name="returnUrl" value="@Model.DonusAdresi" />
+        <button type="submit" class="btn btn-outline-light w-100 py-2">
+            + İzleme Listesine Ekle
+        </button>
+    </form>
+}
+
+@if (TempData["IzlemeMesaj"] != null)
+{
+    <p class="small mt-2 mb-0" style="color:#b9dcff;">@TempData["IzlemeMesaj"]</p>
+}

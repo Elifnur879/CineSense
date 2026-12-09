@@ -410,7 +410,14 @@
 
              </div>
 
+            <!-- Kişi 3 - İzleme listesi -->
+            <div class="detail-section">
 
+                <h4>İzleme Listesi</h4>
+
+                @await Component.InvokeAsync("IzlemeListesiButonu", new { movieId = Model.Id })
+
+            </div>
 
             <!-- Film kategorileri -->
             <div class="detail-section">
