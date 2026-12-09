@@ -133,6 +133,45 @@ namespace CineSense.Data.Migrations
                     b.ToTable("Ratings");
                 });
 
+            modelBuilder.Entity("CineSense.Core.Entities.Recommendation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Neden")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Sira")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<float>("Skor")
+                        .HasColumnType("REAL");
+
+                    b.Property<float>("TahminiPuan")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
+
+                    b.HasIndex("UserId", "MovieId")
+                        .IsUnique();
+
+                    b.ToTable("Recommendations");
+                });
+
             modelBuilder.Entity("CineSense.Core.Entities.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -230,6 +269,34 @@ namespace CineSense.Data.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("CineSense.Core.Entities.WatchlistItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("EklenmeTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Izlendi")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
+
+                    b.HasIndex("UserId", "MovieId")
+                        .IsUnique();
+
+                    b.ToTable("WatchlistItems");
+                });
+
             modelBuilder.Entity("MovieGenres", b =>
                 {
                     b.Property<int>("GenresId")
@@ -262,6 +329,23 @@ namespace CineSense.Data.Migrations
                     b.Navigation("Movie");
                 });
 
+            modelBuilder.Entity("CineSense.Core.Entities.Recommendation", b =>
+                {
+                    b.HasOne("CineSense.Core.Entities.Movie", "Movie")
+                        .WithMany()
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CineSense.Core.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
+                });
+
             modelBuilder.Entity("CineSense.Core.Entities.Review", b =>
                 {
                     b.HasOne("CineSense.Core.Entities.Movie", null)
@@ -277,6 +361,23 @@ namespace CineSense.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("CineSense.Core.Entities.WatchlistItem", b =>
+                {
+                    b.HasOne("CineSense.Core.Entities.Movie", "Movie")
+                        .WithMany()
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CineSense.Core.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
                 });
 
             modelBuilder.Entity("MovieGenres", b =>

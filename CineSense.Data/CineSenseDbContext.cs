@@ -22,6 +22,10 @@ public class CineSenseDbContext : DbContext
     public DbSet<ModelSurumu> ModelSurumleri => Set<ModelSurumu>();
     public DbSet<SistemLog> SistemLoglari => Set<SistemLog>();
 
+    // Kişi 3 - Öneri ve izleme listesi tabloları
+    public DbSet<Recommendation> Recommendations => Set<Recommendation>();
+    public DbSet<WatchlistItem> WatchlistItems => Set<WatchlistItem>();
+
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
@@ -71,5 +75,37 @@ public class CineSenseDbContext : DbContext
             .HasOne<Movie>()
             .WithMany()
             .HasForeignKey(r => r.MovieId);
+
+        // Kişi 3 - Öneri tablosu ilişkileri
+        modelBuilder.Entity<Recommendation>()
+            .HasOne(r => r.Movie)
+            .WithMany()
+            .HasForeignKey(r => r.MovieId);
+
+        modelBuilder.Entity<Recommendation>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(r => r.UserId);
+
+        // Bir kullanıcıya aynı yapım bir kez önerilir
+        modelBuilder.Entity<Recommendation>()
+            .HasIndex(r => new { r.UserId, r.MovieId })
+            .IsUnique();
+
+        // Kişi 3 - İzleme listesi ilişkileri
+        modelBuilder.Entity<WatchlistItem>()
+            .HasOne(w => w.Movie)
+            .WithMany()
+            .HasForeignKey(w => w.MovieId);
+
+        modelBuilder.Entity<WatchlistItem>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(w => w.UserId);
+
+        // Aynı yapım listeye iki kez eklenemez
+        modelBuilder.Entity<WatchlistItem>()
+            .HasIndex(w => new { w.UserId, w.MovieId })
+            .IsUnique();
     }
 }

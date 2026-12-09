@@ -38,6 +38,12 @@ builder.Services.AddScoped<MovieLensImportService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IModelEgitimService, ModelEgitimService>();
 
+// Kişi 3 - Öneri motoru ve izleme listesi
+builder.Services.AddSingleton<OneriAyarlari>();
+builder.Services.AddSingleton<OneriModelDeposu>();
+builder.Services.AddScoped<IRecommendationService, RecommendationService>();
+builder.Services.AddScoped<IWatchlistService, WatchlistService>();
+
 // Kişi 2 - TMDB servisleri
 builder.Services.AddHttpClient<TmdbService>();
 builder.Services.AddScoped<MovieEnrichmentService>();
