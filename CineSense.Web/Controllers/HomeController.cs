@@ -7,41 +7,27 @@ namespace CineSense.Web.Controllers;
 
 public class HomeController : Controller
 {
-    // Film servisi
     private readonly MovieService _movieService;
 
-    // Constructor
     public HomeController(MovieService movieService)
     {
         _movieService = movieService;
     }
 
-    // Ana sayfa
+    // Ana sayfaya 6 film getir
     public async Task<IActionResult> Index()
     {
-        // Veritabanından filmleri getir
-        var movies = await _movieService.GetMoviesAsync(
-            null,
-            null,
-            null,
-            null);
+        var featuredMovies =
+            await _movieService.GetFeaturedMoviesAsync(6);
 
-        // İlk 6 filmi seç
-        var featuredMovies = movies
-            .Take(6)
-            .ToList();
-
-        // Filmleri ana sayfaya gönder
         return View(featuredMovies);
     }
 
-    // Gizlilik sayfası
     public IActionResult Privacy()
     {
         return View();
     }
 
-    // Hata sayfası
     [ResponseCache(
         Duration = 0,
         Location = ResponseCacheLocation.None,
