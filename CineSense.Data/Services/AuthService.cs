@@ -1,4 +1,5 @@
-﻿using CineSense.Core.Entities;
+
+using CineSense.Core.Entities;
 using CineSense.Core.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,7 @@ public class AuthService : IAuthService
         kullaniciAdi = kullaniciAdi.Trim();
         email = email.Trim().ToLowerInvariant();
 
+        // Kayıt bilgilerinin kontrolü
         if (kullaniciAdi.Length < 3)
             return new(false, "Kullanıcı adı en az 3 karakter olmalı.", null);
         if (!email.Contains('@'))
@@ -27,12 +29,15 @@ public class AuthService : IAuthService
         if (sifre.Length < 6)
             return new(false, "Şifre en az 6 karakter olmalı.", null);
 
+        // Aynı e-posta veya kullanıcı adıyla tekrar kayıt olunmasın
         if (await _db.Users.AnyAsync(u => u.Email == email))
             return new(false, "Bu e-posta zaten kayıtlı.", null);
         if (await _db.Users.AnyAsync(u => u.KullaniciAdi == kullaniciAdi))
             return new(false, "Bu kullanıcı adı alınmış.", null);
 
         var user = new User { KullaniciAdi = kullaniciAdi, Email = email };
+
+        // Şifreyi açık şekilde veritabanında tutmamak için
         user.SifreHash = _hasher.HashPassword(user, sifre);
 
         _db.Users.Add(user);
@@ -49,6 +54,7 @@ public class AuthService : IAuthService
         if (user == null)
             return new(false, "E-posta veya şifre hatalı.", null);
 
+        // Girilen şifreyi kayıtlı hash ile doğrula
         var sonuc = _hasher.VerifyHashedPassword(user, user.SifreHash, sifre);
         if (sonuc == PasswordVerificationResult.Failed)
             return new(false, "E-posta veya şifre hatalı.", null);

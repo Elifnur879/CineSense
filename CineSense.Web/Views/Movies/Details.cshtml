@@ -391,6 +391,27 @@
 
             </div>
 
+            <!-- Film yorumları -->
+            <div class="detail-section">
+
+                <h4>İzleyici Yorumları</h4>
+
+                <p class="detail-muted">
+                     Diğer izleyicilerin yorumlarını ve
+                     duygu analizi sonuçlarını incele.
+                </p>
+
+                <a asp-controller="Yorum"
+                   asp-action="Film"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-outline-light w-100 py-2">
+                   Yorumları Gör
+                </a>
+
+             </div>
+
+
+
             <!-- Film kategorileri -->
             <div class="detail-section">
 

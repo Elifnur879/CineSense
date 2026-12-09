@@ -1,68 +1,413 @@
-﻿@model FilmYorumlariViewModel
+@model FilmYorumlariViewModel
 @{
     ViewData["Title"] = "Yorumlar";
 }
 
-<h1>Film #@Model.MovieId yorumları</h1>
-<p class="text-muted">Film kataloğu hazır olunca burada gerçek film adı görünecek.</p>
+<style>
+    .reviews-page {
+        background: #111115;
+        color: #f5f5f5;
+        padding: 32px;
+        border-radius: 16px;
+        min-height: 75vh;
+    }
 
-@if (TempData["Hata"] != null)
-{
-    <div class="alert alert-danger">@TempData["Hata"]</div>
-}
+    .reviews-eyebrow {
+        color: #ef4055;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        margin-top: 30px;
+        margin-bottom: 12px;
+    }
 
-@if (User.Identity?.IsAuthenticated == true)
-{
-    <form asp-action="Ekle" method="post" class="mb-4">
-        <input type="hidden" name="MovieId" value="@Model.MovieId" />
-        <div class="mb-2">
-            <textarea name="Metin" class="form-control" rows="3" maxlength="2000"
-                      placeholder="Yorumunu yaz..."></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary">Yorum Yap</button>
-    </form>
-}
-else
-{
-    <p>
-        Yorum yazmak için
-        <a asp-controller="Account" asp-action="Giris">giriş yap</a> ya da
-        <a asp-controller="Account" asp-action="Kayit">kayıt ol</a>.
-    </p>
-}
+    .reviews-title {
+        font-size: clamp(28px, 4vw, 44px);
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
 
-@if (!Model.Yorumlar.Any())
-{
-    <p>Henüz yorum yok.</p>
-}
+    .reviews-muted {
+        color: #aaaab4;
+    }
 
-@foreach (var y in Model.Yorumlar)
-{
-    var renk = y.DuyguEtiketi == "Olumlu" ? "success"
-             : y.DuyguEtiketi == "Olumsuz" ? "danger"
-             : "secondary";
-    var benimYorumum = User.Identity?.IsAuthenticated == true
-        && User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == y.UserId.ToString();
+    /* Yorum kartları ve yorum yazma alanı */
+    .review-panel {
+        background: #1c1c24;
+        border: 1px solid #303039;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 20px;
+    }
 
-    <div class="card mb-3">
-        <div class="card-body">
-            <div class="d-flex justify-content-between">
-                <strong>@y.User?.KullaniciAdi</strong>
-                <span class="badge bg-@renk">@y.DuyguEtiketi</span>
-            </div>
-            <p class="mt-2 mb-1">@y.Metin</p>
-            <small class="text-muted">
-                @y.Tarih.ToLocalTime().ToString("dd.MM.yyyy HH:mm") &middot;
-                duygu skoru: @y.DuyguSkoru.ToString("0.00")
-            </small>
+    .review-textarea {
+        background: #27272f !important;
+        color: #f5f5f5 !important;
+        border: 1px solid #3c3c46;
+        border-radius: 10px;
+        padding: 14px;
+        resize: vertical;
+    }
 
-            @if (benimYorumum)
-            {
-                <form asp-action="Sil" asp-route-id="@y.Id" method="post" class="mt-2">
-                    <input type="hidden" name="movieId" value="@Model.MovieId" />
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
-                </form>
-            }
-        </div>
+    .review-textarea::placeholder {
+        color: #9999a5;
+    }
+
+    .review-textarea:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
+    }
+
+    .review-submit {
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 24px;
+        font-weight: 600;
+    }
+
+    .review-submit:hover {
+        background: #bb2d3b;
+        color: white;
+    }
+
+    .review-avatar {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #42232d;
+        color: #ff5266;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .review-date {
+        font-size: 12px;
+        color: #92929f;
+    }
+
+    .review-content {
+        color: #e4e4e9;
+        line-height: 1.7;
+        margin: 20px 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    /* Duygu etiketlerinin renkleri */
+    .sentiment-tag {
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .sentiment-positive {
+        color: #4ade80;
+        background: rgba(34, 197, 94, 0.12);
+    }
+
+    .sentiment-negative {
+        color: #f87171;
+        background: rgba(239, 68, 68, 0.12);
+    }
+
+    .sentiment-neutral {
+        color: #facc15;
+        background: rgba(234, 179, 8, 0.12);
+    }
+
+    /* Duygu skoru çubuğu */
+    .review-score-track {
+        height: 6px;
+        background: #35353e;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .review-score-fill {
+        height: 100%;
+        border-radius: 10px;
+    }
+
+    .score-positive {
+        background: #22c55e;
+    }
+
+    .score-negative {
+        background: #ef4444;
+    }
+
+    .score-neutral {
+        background: #eab308;
+    }
+
+    .review-divider {
+        border-top: 1px solid #303039;
+        padding-top: 16px;
+    }
+
+    .review-empty {
+        text-align: center;
+        padding: 45px 20px;
+        color: #aaaab4;
+    }
+
+    .reviews-page a:not(.btn) {
+        color: #ef4055;
+    }
+
+    /* Küçük ekranlar için */
+    @@media (max-width: 576px) {
+        .reviews-page {
+            padding: 18px;
+        }
+
+        .review-panel {
+            padding: 16px;
+        }
+
+        .review-submit {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="reviews-page">
+
+    <a asp-controller="Movies"
+       asp-action="Details"
+       asp-route-id="@Model.MovieId"
+       class="btn btn-outline-light">
+        ← Film Detayına Dön
+    </a>
+
+    <div class="reviews-eyebrow">
+        CINESENSE • İZLEYİCİ YORUMLARI
     </div>
-}}
+
+    <h1 class="reviews-title">@Model.FilmAdi</h1>
+
+    <p class="reviews-muted mb-4">
+        Film hakkındaki düşüncelerini paylaş ve
+        diğer izleyicilerin yorumlarını keşfet.
+    </p>
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Hata"]
+        </div>
+    }
+
+    @* Yorum formu sadece giriş yapan kullanıcılara gösteriliyor *@
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="review-panel">
+
+            <h4 class="fw-bold mb-3">
+                Sen ne düşünüyorsun?
+            </h4>
+
+            <form asp-action="Ekle" method="post">
+
+                <input type="hidden"
+                       name="MovieId"
+                       value="@Model.MovieId" />
+
+                <textarea name="Metin"
+                          class="form-control review-textarea"
+                          rows="4"
+                          maxlength="2000"
+                          required
+                          aria-label="Film yorumun"
+                          placeholder="Film hakkındaki yorumunu yaz..."></textarea>
+
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-3 mt-3">
+
+                    <small class="reviews-muted">
+                        Yorumun yapay zekâ tarafından
+                        otomatik olarak analiz edilecektir.
+                    </small>
+
+                    <button type="submit"
+                            class="btn review-submit">
+                        Yorum Yap
+                    </button>
+
+                </div>
+            </form>
+        </div>
+    }
+    else
+    {
+        <div class="review-panel text-center">
+
+            <h5 class="fw-bold">
+                Sen de düşüncelerini paylaş!
+            </h5>
+
+            <p class="reviews-muted">
+                Yorum yazabilmek için hesabına giriş yapmalısın.
+            </p>
+
+            <a asp-controller="Account"
+               asp-action="Giris"
+               class="btn review-submit me-2">
+                Giriş Yap
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Kayit"
+               class="btn btn-outline-light">
+                Kayıt Ol
+            </a>
+
+        </div>
+    }
+
+    <div class="d-flex justify-content-between
+                align-items-center mt-5 mb-4">
+
+        <h3 class="fw-bold mb-0">
+            İzleyici Yorumları
+        </h3>
+
+        <span class="reviews-muted">
+            @Model.Yorumlar.Count yorum
+        </span>
+
+    </div>
+
+    @if (!Model.Yorumlar.Any())
+    {
+        <div class="review-panel review-empty">
+
+            <div class="fs-1 mb-3">💬</div>
+
+            <h5 class="text-light">
+                Henüz yorum yapılmamış
+            </h5>
+
+            <p class="mb-0">
+                Bu film hakkında ilk yorum yapan sen ol!
+            </p>
+
+        </div>
+    }
+
+    @foreach (var y in Model.Yorumlar)
+    {
+        // Duygu etiketine göre CSS sınıfını seç
+        var duyguSinifi = y.DuyguEtiketi == "Olumlu"
+            ? "positive"
+            : y.DuyguEtiketi == "Olumsuz"
+                ? "negative"
+                : "neutral";
+
+        // Silme butonunu sadece yorumun sahibine göstermek için
+        var benimYorumum =
+            User.Identity?.IsAuthenticated == true
+            && User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier
+            )?.Value == y.UserId.ToString();
+
+        var kullaniciAdi =
+            y.User?.KullaniciAdi ?? "Kullanıcı";
+
+        var basHarf = string.IsNullOrWhiteSpace(kullaniciAdi)
+            ? "?"
+            : kullaniciAdi.Substring(0, 1).ToUpper();
+
+        // Çubuğun genişliği için skoru yüzdeye çevir
+        // CSS'te ondalık ayırıcı nokta olmalı
+        var skorYuzdesi = (
+            Math.Clamp(y.DuyguSkoru, 0f, 1f) * 100
+        ).ToString(
+            "0.##",
+            System.Globalization.CultureInfo.InvariantCulture
+        );
+
+        <div class="review-panel">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-3">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="review-avatar">
+                        @basHarf
+                    </div>
+
+                    <div>
+                        <strong>@kullaniciAdi</strong>
+
+                        <div class="review-date">
+                            @y.Tarih.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    </div>
+
+                </div>
+
+                <span class="sentiment-tag sentiment-@duyguSinifi">
+                    @y.DuyguEtiketi
+                </span>
+
+            </div>
+
+            <p class="review-content">@y.Metin</p>
+
+            <div class="review-divider">
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <small class="reviews-muted">
+                        Olumluluk skoru
+                    </small>
+
+                    <strong>
+                        @y.DuyguSkoru.ToString("0.00")
+                    </strong>
+
+                </div>
+
+                <div class="review-score-track">
+
+                    <div class="review-score-fill score-@duyguSinifi"
+                         style="width: @(skorYuzdesi)%;">
+                    </div>
+
+                </div>
+
+                @if (benimYorumum)
+                {
+                    <form asp-action="Sil"
+                          asp-route-id="@y.Id"
+                          method="post"
+                          class="text-end mt-3"
+                          onsubmit="return confirm('Yorumunu silmek istediğine emin misin?');">
+
+                        <input type="hidden"
+                               name="movieId"
+                               value="@Model.MovieId" />
+
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-danger">
+                            Yorumu Sil
+                        </button>
+
+                    </form>
+                }
+
+            </div>
+
+        </div>
+    }
+
+</div>

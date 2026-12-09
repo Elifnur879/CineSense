@@ -15,5 +15,6 @@ public class YorumEkleViewModel
 public class FilmYorumlariViewModel
 {
     public int MovieId { get; set; }
+    public string FilmAdi { get; set; } = "";
     public List<Review> Yorumlar { get; set; } = new();
 }

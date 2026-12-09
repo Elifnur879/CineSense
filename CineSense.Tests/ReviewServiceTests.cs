@@ -1,4 +1,3 @@
-﻿
 using CineSense.Core.Entities;
 using CineSense.Data;
 using CineSense.Data.Services;
@@ -17,7 +16,7 @@ public class ReviewServiceTests
         return sonuc.Kullanici!;
     }
 
-    // Testler için geçerli bir film oluşturur.
+    // Yorum ekleyebilmek için veritabanında film olması gerekiyor
     private static async Task<Movie> FilmOlustur(
         CineSenseDbContext db, string baslik)
     {
@@ -40,6 +39,7 @@ public class ReviewServiceTests
         var kullanici = await KullaniciOlustur(vt.Db, "elif");
         var film = await FilmOlustur(vt.Db, "Test Filmi");
 
+        // Modelden bağımsız test edebilmek için sabit duygu sonucu
         var servis = new ReviewService(
             vt.Db, new SahteDuyguAnalizci("Olumsuz", 0.1f));
 
@@ -155,4 +155,3 @@ public class ReviewServiceTests
             y => Assert.Equal(film1.Id, y.MovieId));
     }
 }
-

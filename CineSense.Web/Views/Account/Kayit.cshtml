@@ -1,36 +1,127 @@
-﻿@model KayitViewModel
+
+@model KayitViewModel
 @{
     ViewData["Title"] = "Kayıt Ol";
 }
 
-<h1>Kayıt Ol</h1>
+<link rel="stylesheet"
+      href="~/css/auth.css"
+      asp-append-version="true" />
 
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Kayit" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="auth-page">
 
-            <div class="mb-3">
-                <label asp-for="KullaniciAdi" class="form-label"></label>
-                <input asp-for="KullaniciAdi" class="form-control" />
-                <span asp-validation-for="KullaniciAdi" class="text-danger"></span>
+    <div class="auth-container">
+
+        <div class="auth-header">
+
+            <div class="auth-brand">
+                CineSense
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
+            <h1 class="auth-title">
+                Aramıza katıl!
+            </h1>
+
+            <p class="auth-subtitle">
+                Filmleri keşfet, düşüncelerini paylaş
+                ve yeni favorilerini bul.
+            </p>
+
+        </div>
+
+        <div class="auth-card">
+
+            <form asp-action="Kayit" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="auth-validation mb-3">
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="KullaniciAdi"
+                           class="form-label auth-label">
+                        Kullanıcı Adı
+                    </label>
+
+                    <input asp-for="KullaniciAdi"
+                           class="form-control auth-input"
+                           placeholder="Kullanıcı adını seç"
+                           autocomplete="username" />
+
+                    <span asp-validation-for="KullaniciAdi"
+                          class="auth-validation">
+                    </span>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Email"
+                           class="form-label auth-label">
+                        E-posta
+                    </label>
+
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control auth-input"
+                           placeholder="ornek@email.com"
+                           autocomplete="email" />
+
+                    <span asp-validation-for="Email"
+                          class="auth-validation">
+                    </span>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Sifre"
+                           class="form-label auth-label">
+                        Şifre
+                    </label>
+
+                    <input asp-for="Sifre"
+                           type="password"
+                           class="form-control auth-input"
+                           placeholder="Bir şifre oluştur"
+                           autocomplete="new-password" />
+
+                    <span asp-validation-for="Sifre"
+                          class="auth-validation">
+                    </span>
+
+                </div>
+
+                <button type="submit"
+                        class="btn auth-button">
+                    Kayıt Ol
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+
+                Zaten hesabın var mı?
+
+                <a asp-controller="Account"
+                   asp-action="Giris"
+                   class="auth-link">
+                    Giriş Yap
+                </a>
+
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Sifre" class="form-label"></label>
-                <input asp-for="Sifre" class="form-control" />
-                <span asp-validation-for="Sifre" class="text-danger"></span>
-            </div>
+        </div>
 
-            <button type="submit" class="btn btn-primary">Kayıt Ol</button>
-        </form>
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="auth-back">
+            ← Ana Sayfaya Dön
+        </a>
+
     </div>
+
 </div>
 
 @section Scripts {

@@ -3,34 +3,50 @@ using CineSense.Core.Services;
 using CineSense.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using CineSense.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace CineSense.Web.Controllers;
 
 public class YorumController : Controller
 {
     private readonly IReviewService _yorumlar;
+    private readonly CineSenseDbContext _db;
 
-    public YorumController(IReviewService yorumlar)
+    public YorumController(
+        IReviewService yorumlar,
+        CineSenseDbContext db)
     {
         _yorumlar = yorumlar;
+        _db = db;
     }
 
-    // /Yorum/Film/1 -> 1 numaralı filmin yorumları
     [HttpGet]
     public async Task<IActionResult> Film(int id)
     {
+        var film = await _db.Movies.FindAsync(id);
+
+        if (film == null)
+            return NotFound();
+
         var model = new FilmYorumlariViewModel
         {
-            MovieId = id,
+            MovieId = film.Id,
+            FilmAdi = film.Title,
             Yorumlar = await _yorumlar.FilmYorumlari(id)
         };
+
         return View(model);
     }
 
+    // Yorum eklemek için giriş yapmış olmak gerekiyor
     [Authorize]
     [HttpPost]
     public async Task<IActionResult> Ekle(YorumEkleViewModel model)
     {
+        if (!await _db.Movies.AnyAsync(m => m.Id == model.MovieId))
+            return NotFound();
+
         if (!ModelState.IsValid)
         {
             TempData["Hata"] = "Yorum boş olamaz ve en fazla 2000 karakter olabilir.";
@@ -57,6 +73,7 @@ public class YorumController : Controller
         return RedirectToAction(nameof(Film), new { id = movieId });
     }
 
+    // Giriş yapan kullanıcının ID'sini oturumdan al
     private int KullaniciId()
     {
         return int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

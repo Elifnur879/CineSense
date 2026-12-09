@@ -1,10 +1,11 @@
-﻿using CineSense.ML;
+using CineSense.ML;
 using Xunit;
 
 namespace CineSense.Tests;
 
 public class DuyguAnalizciTests
 {
+    // Bu testlerde gerçek modeli kullanıyoruz
     private static DuyguAnalizci Olustur()
     {
         var yol = Path.Combine(AppContext.BaseDirectory, "Model", "duygu-model.zip");

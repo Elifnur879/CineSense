@@ -1,4 +1,4 @@
-﻿namespace CineSense.Core.Entities;
+namespace CineSense.Core.Entities;
 
 public class Review
 {
@@ -7,7 +7,7 @@ public class Review
     public int UserId { get; set; }
     public User? User { get; set; }
 
-    // Üye 2'nin Movie tablosu gelince Movie2ye bağlanacak.
+
     public int MovieId { get; set; }
 
     public string Metin { get; set; } = "";

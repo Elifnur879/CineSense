@@ -1,11 +1,11 @@
-﻿using CineSense.Core.Services;
+using CineSense.Core.Services;
 using CineSense.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace CineSense.Tests;
 
-// Her test için bellekte geçici bir veritabanı açar, test bitince siler
+// Her test için bellekte ayrı bir veritabanı
 public class TestVeritabani : IDisposable
 {
     private readonly SqliteConnection _baglanti;
@@ -31,7 +31,7 @@ public class TestVeritabani : IDisposable
     }
 }
 
-// Gerçek modeli yüklemek yerine hep aynı cevabı veren sahte analizci
+// Gerçek modeli yüklemeden sabit bir sonuç döndürmek için
 public class SahteDuyguAnalizci : IDuyguAnalizci
 {
     private readonly DuyguSonucu _sonuc;
