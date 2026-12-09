@@ -1,11 +1,15 @@
-﻿using Microsoft.ML;
-using Microsoft.ML.Data;
 using CineSense.Core.Services;
+using Microsoft.ML;
+using Microsoft.ML.Data;
 
 namespace CineSense.ML;
 
 public class DuyguAnalizci : IDuyguAnalizci
 {
+    // Eşik analizinde bulunan değerler
+    public const float OlumsuzEsigi = 0.20f;
+    public const float OlumluEsigi = 0.65f;
+
     private readonly MLContext _ml = new();
     private readonly PredictionEngine<DuyguGirdisi, DuyguTahmini> _motor;
     private readonly object _kilit = new();
@@ -19,17 +23,24 @@ public class DuyguAnalizci : IDuyguAnalizci
     public DuyguSonucu Analiz(string yorum)
     {
         DuyguTahmini tahmin;
+
+        // PredictionEngine aynı anda birden fazla isteği işleyemediği için lock kullanıyoruz
         lock (_kilit)
         {
             tahmin = _motor.Predict(new DuyguGirdisi { Metin = yorum });
         }
 
-        var skor = tahmin.Probability;   
-        string etiket = skor >= 0.6f ? "Olumlu"
-                      : skor <= 0.4f ? "Olumsuz"
-                      : "Nötr";
+        // Yorumun olumlu olma olasılığı
+        var skor = tahmin.Probability;
+        return new DuyguSonucu(EtiketBelirle(skor), skor);
+    }
 
-        return new DuyguSonucu(etiket, skor);
+    public static string EtiketBelirle(float skor)
+    {
+        // İki eşik arasında kalan yorumlar nötr
+        if (skor >= OlumluEsigi) return "Olumlu";
+        if (skor <= OlumsuzEsigi) return "Olumsuz";
+        return "Nötr";
     }
 }
 
@@ -44,5 +55,3 @@ public class DuyguTahmini
     [ColumnName("PredictedLabel")] public bool Tahmin { get; set; }
     public float Probability { get; set; }
 }
-
-

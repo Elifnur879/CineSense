@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿
+using System.Security.Claims;
 using CineSense.Core.Entities;
 using CineSense.Core.Services;
 using CineSense.Web.Models;
@@ -32,6 +33,7 @@ public class AccountController : Controller
             return View(model);
         }
 
+        // Kayıttan sonra otomatik giriş
         await OturumAc(sonuc.Kullanici!);
         return RedirectToAction("Index", "Home");
     }
@@ -64,12 +66,15 @@ public class AccountController : Controller
 
     private async Task OturumAc(User user)
     {
+        // Oturumda kullanılacak kullanıcı bilgileri
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.KullaniciAdi),
             new(ClaimTypes.Role, user.Rol)
         };
+
+        // Cookie ile oturum açma
         var kimlik = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,

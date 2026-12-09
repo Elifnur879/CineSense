@@ -1,4 +1,5 @@
-﻿using CineSense.Core.Entities;
+﻿
+using CineSense.Core.Entities;
 using CineSense.Core.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,6 +24,7 @@ public class ReviewService : IReviewService
         if (metin.Length > 2000)
             throw new ArgumentException("Yorum en fazla 2000 karakter olabilir.");
 
+        // Kaydetmeden önce yorumun duygu analizi
         var duygu = _duygu.Analiz(metin);
 
         var yorum = new Review
@@ -41,7 +43,7 @@ public class ReviewService : IReviewService
 
     public async Task<bool> YorumSil(int reviewId, int userId)
     {
-        // Sadece kendi yorumunu silebilsin diye userId de kontrol ediliyor
+        // Kullanıcı sadece kendi yorumunu silebilir
         var yorum = await _db.Reviews
             .FirstOrDefaultAsync(r => r.Id == reviewId && r.UserId == userId);
         if (yorum == null) return false;
@@ -53,6 +55,7 @@ public class ReviewService : IReviewService
 
     public Task<List<Review>> FilmYorumlari(int movieId)
     {
+        // Kullanıcı bilgileriyle birlikte en yeni yorumdan başlayarak getir
         return _db.Reviews
             .Include(r => r.User)
             .Where(r => r.MovieId == movieId)

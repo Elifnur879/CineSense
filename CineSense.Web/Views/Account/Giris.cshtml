@@ -1,30 +1,108 @@
-﻿@model GirisViewModel
+﻿
+@model GirisViewModel
 @{
     ViewData["Title"] = "Giriş Yap";
 }
 
-<h1>Giriş Yap</h1>
+<link rel="stylesheet"
+      href="~/css/auth.css"
+      asp-append-version="true" />
 
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Giris" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="auth-page">
 
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
+    <div class="auth-container">
+
+        <div class="auth-header">
+
+            <div class="auth-brand">
+                CineSense
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Sifre" class="form-label"></label>
-                <input asp-for="Sifre" class="form-control" />
-                <span asp-validation-for="Sifre" class="text-danger"></span>
+            <h1 class="auth-title">
+                Tekrar hoş geldin!
+            </h1>
+
+            <p class="auth-subtitle">
+                Sinema yolculuğuna kaldığın yerden devam et.
+            </p>
+
+        </div>
+
+        <div class="auth-card">
+
+            <form asp-action="Giris" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="auth-validation mb-3">
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Email"
+                           class="form-label auth-label">
+                        E-posta
+                    </label>
+
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control auth-input"
+                           placeholder="ornek@email.com"
+                           autocomplete="email" />
+
+                    <span asp-validation-for="Email"
+                          class="auth-validation">
+                    </span>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Sifre"
+                           class="form-label auth-label">
+                        Şifre
+                    </label>
+
+                    <input asp-for="Sifre"
+                           type="password"
+                           class="form-control auth-input"
+                           placeholder="Şifreni gir"
+                           autocomplete="current-password" />
+
+                    <span asp-validation-for="Sifre"
+                          class="auth-validation">
+                    </span>
+
+                </div>
+
+                <button type="submit"
+                        class="btn auth-button">
+                    Giriş Yap
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+
+                Henüz hesabın yok mu?
+
+                <a asp-controller="Account"
+                   asp-action="Kayit"
+                   class="auth-link">
+                    Kayıt Ol
+                </a>
+
             </div>
 
-            <button type="submit" class="btn btn-primary">Giriş Yap</button>
-        </form>
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="auth-back">
+            ← Ana Sayfaya Dön
+        </a>
+
     </div>
+
 </div>
 
 @section Scripts {
